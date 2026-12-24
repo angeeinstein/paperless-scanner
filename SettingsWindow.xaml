@@ -57,6 +57,17 @@
                 </WrapPanel>
             </StackPanel>
         </Expander>
+        <Expander Header="{DynamicResource Updates}" Margin="0,8,0,0">
+            <StackPanel Margin="0,8,0,0">
+                <CheckBox x:Name="AutomaticUpdates" Content="{DynamicResource AutomaticUpdates}"/>
+                <CheckBox x:Name="IncludePrereleases" Content="{DynamicResource IncludePrereleases}" Margin="0,8,0,0"/>
+                <DockPanel Margin="0,10,0,0">
+                    <Button x:Name="CheckUpdatesButton" Content="{DynamicResource CheckUpdates}" Click="CheckForUpdates" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource MutedText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </DockPanel>
+            </StackPanel>
+        </Expander>
         <TextBlock x:Name="ErrorText" Foreground="#A22222" TextWrapping="Wrap" Visibility="Collapsed"
                    AutomationProperties.LiveSetting="Assertive" Margin="0,10,0,0"/>
 

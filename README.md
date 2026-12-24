@@ -4,11 +4,21 @@ Put one document in the feeder or on the glass, then press **Scan and review**. 
 
 ## Set up the scanner PC
 
-1. Install the scanner driver for the Brother multifunction printer. Extract the Windows x64 ZIP to a folder you want to keep. Run **Create desktop shortcut.cmd**, then open **Paperless Scan** from the desktop.
+1. Install the scanner driver for the Brother multifunction printer. Download **Paperless-Scan-Setup.exe** from the [latest release](https://github.com/angeeinstein/paperless-scanner/releases/latest) and run it. It installs the app for the current Windows user without administrator rights, adds a desktop shortcut, and opens **Paperless Scan**. The installer is not signed, so Windows may show a SmartScreen warning the first time. Choose **More info → Run anyway**.
 2. Open **Settings** and choose the interface language. The first launch uses German on German-language Windows and English otherwise.
 3. Use **Find scanners** and pick the printer. Start with **Windows scanner driver (WIA)**. If it cannot see the scanner or use its feeder, try **Manufacturer driver (TWAIN)** after installing Brother's driver. Choose the usual scan mode and paper size.
 4. Open **Advanced Paperless setup** and choose **Add profile**. Enter a recognizable name, the server's base address, and the API token from **My Profile** in the account that should own the scans. Save the profile, then save Settings. An address with a subfolder, such as `https://example.com/paperless/`, works too. If Cloudflare Access protects the address, also follow [Cloudflare Access](#cloudflare-access).
 5. Do one test scan with ordinary paper before archiving originals.
+
+If you used the ZIP version before, install the app once with the setup file. It finds the existing settings and profiles. Then you can delete the old folder.
+
+## Updates
+
+The installed app looks for a new version on GitHub when it starts and every few hours after that. It downloads the version in the background and installs it when you close the app, so an update never interrupts a scan or an upload. If Windows shut down first, the app installs the update at its next start. Settings, profiles, and tokens are stored separately in `%LOCALAPPDATA%\PaperlessScan` and are kept.
+
+Under **Updates** in Settings, you can turn automatic updates off or use **Check now**. By default, the app installs only full releases. Enable **Also install test versions (pre-releases)** on a PC that should try new versions first.
+
+The ZIP version is for use without installation. It does not update itself. **Create desktop shortcut.cmd** in its folder adds a desktop shortcut.
 
 ## Cloudflare Access
 
@@ -74,10 +84,16 @@ The app is in `bin/Release/net10.0-windows/win-x64/publish`. Keep the published 
 
 ## Build and release on GitHub
 
-GitHub Actions builds a self-contained Windows x64 ZIP on each push to `main`. Download the ZIP from the **Artifacts** section of the latest successful **Build Windows** run.
+GitHub Actions builds the installer and a self-contained Windows x64 ZIP on each push to `main`. Download them from the **Artifacts** section of the latest successful **Build Windows** run.
 
-To prepare a release, open **Actions → Build Windows → Run workflow**, select `main`, and enter a version such as `0.1.0-alpha.1`. GitHub builds both the standalone app ZIP and the virtual scanner kit. It attaches them to a draft under **Releases** and generates release notes. Review the draft there and click **Publish release** when it is ready. Leaving the version empty builds the standalone ZIP. Pushing a version tag such as `v0.1.0-alpha.1` also prepares a draft.
+To prepare a release, open **Actions → Build Windows → Run workflow**, select `main`, and enter a version such as `0.1.0-alpha.1`. GitHub builds the installer, the update package, the standalone app ZIP, and the virtual scanner kit. It attaches them to a draft under **Releases** and generates release notes. Review the draft there and click **Publish release** when it is ready. Leaving the version empty builds only the installer and the standalone ZIP. Pushing a version tag such as `v0.1.0-alpha.1` also prepares a draft.
 
-The app uses [NAPS2 SDK](https://www.naps2.com/sdk) for scanning, the [Paperless-ngx REST API](https://docs.paperless-ngx.com/api/) for upload and task status, and Tesseract's Apache-licensed [orientation model](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0).
+Publishing also delivers the update to installed copies:
+
+- A version with a suffix, such as `1.1.0-beta.1`, becomes a pre-release. Only PCs that accept test versions install it.
+- A version without a suffix, such as `1.1.0`, becomes a full release. Every PC with automatic updates installs it.
+- Each version must be higher than the last one. Keep `releases.win.json` and the `.nupkg` file attached, because the app reads them.
+
+The app uses [NAPS2 SDK](https://www.naps2.com/sdk) for scanning, [Velopack](https://velopack.io) for installation and updates, the [Paperless-ngx REST API](https://docs.paperless-ngx.com/api/) for upload and task status, and Tesseract's Apache-licensed [orientation model](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0).
 
 The Windows package includes unmodified [NAPS2 SDK 1.6.1 components](https://github.com/cyanfish/naps2/tree/c6c762214293097c522fc1b7656f106fbb66a7f2) and the [NAPS2 Tesseract 1.4.0 build](https://github.com/cyanfish/naps2-tesseract/tree/95d99470446d1b87610d20dab8b9ab277b39e5dc).

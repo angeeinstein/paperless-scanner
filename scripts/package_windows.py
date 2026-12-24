@@ -18,6 +18,7 @@ REQUIRED_FILES = {
     "assets/tessdata/LICENSE",
     "licenses/NAPS2-SDK.txt",
     "licenses/Tesseract.txt",
+    "licenses/Velopack.txt",
     "coreclr.dll",
 }
 NOTICE_PREFIXES = ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES")
