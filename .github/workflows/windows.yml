@@ -1,0 +1,143 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, such as 1.2.0. Leave empty to build only.'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows x64 ZIP
+    runs-on: windows-latest
+    timeout-minutes: 15
+    outputs:
+      archive: ${{ steps.metadata.outputs.archive }}
+      commit: ${{ steps.metadata.outputs.commit }}
+      release-tag: ${{ steps.metadata.outputs.release-tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Choose build version
+        id: metadata
+        shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          $requested = $env:REQUESTED_VERSION
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $requested = $env:GITHUB_REF_NAME
+          }
+          $releaseTag = ''
+          if ($requested) {
+            if ($env:GITHUB_REF_TYPE -ne 'tag' -and $env:GITHUB_REF -ne 'refs/heads/main') {
+              throw 'Start release builds from main or push a version tag.'
+            }
+            $version = $requested.Trim() -creplace '^v', ''
+            $releaseTag = "v$version"
+          } else {
+            $project = [xml](Get-Content -LiteralPath 'PaperlessScan.csproj' -Raw)
+            $version = $project.Project.PropertyGroup.Version
+          }
+          if ($version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$') {
+            throw 'Use a version such as 1.2.0 or 1.2.0-rc.1.'
+          }
+          $archive = "Paperless-Scan-Windows-x64-v$version.zip"
+          "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
+          "ARCHIVE_NAME=$archive" >> $env:GITHUB_ENV
+          "archive=$archive" >> $env:GITHUB_OUTPUT
+          "release-tag=$releaseTag" >> $env:GITHUB_OUTPUT
+          "commit=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Publish self-contained Windows app
+        shell: pwsh
+        run: dotnet publish PaperlessScan.csproj -c Release -r win-x64 --self-contained "-p:Version=$env:PACKAGE_VERSION" -o "$env:RUNNER_TEMP/paperless-scan-publish"
+
+      - name: Package and verify ZIP
+        shell: pwsh
+        run: python scripts/package_windows.py "$env:RUNNER_TEMP/paperless-scan-publish" "$env:RUNNER_TEMP/$env:ARCHIVE_NAME"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/${{ steps.metadata.outputs.archive }}
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+  draft-release:
+    name: Prepare draft release
+    needs: build
+    if: needs.build.outputs.release-tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: paperless-scan-release-${{ needs.build.outputs.release-tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.archive }}
+          skip-decompress: true
+
+      - name: Attach ZIP to a GitHub release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.build.outputs.release-tag }}
+          BUILD_COMMIT: ${{ needs.build.outputs.commit }}
+          ARCHIVE_NAME: ${{ needs.build.outputs.archive }}
+        shell: bash
+        run: |
+          tag_ref=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$RELEASE_TAG" \
+            --jq ".[] | select(.ref == \"refs/tags/$RELEASE_TAG\") | .ref")
+          if [[ -n "$tag_ref" ]]; then
+            tag_commit=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
+            if [[ "$tag_commit" != "$BUILD_COMMIT" ]]; then
+              echo "The existing tag $RELEASE_TAG points to a different commit." >&2
+              exit 1
+            fi
+            tag_options=(--verify-tag)
+          else
+            tag_options=(--target "$BUILD_COMMIT")
+          fi
+
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft,assets,targetCommitish 2>/dev/null); then
+            if ! jq -e '.isDraft' <<< "$draft" > /dev/null; then
+              echo "Release $RELEASE_TAG is already published." >&2
+              exit 1
+            fi
+            if [[ -z "$tag_ref" ]] && ! jq -e --arg commit "$BUILD_COMMIT" '.targetCommitish == $commit' <<< "$draft" > /dev/null; then
+              echo "The existing draft $RELEASE_TAG targets a different commit." >&2
+              exit 1
+            fi
+            if ! jq -e --arg file "$ARCHIVE_NAME" '.assets | any(.name == $file)' <<< "$draft" > /dev/null; then
+              gh release upload "$RELEASE_TAG" "$ARCHIVE_NAME"
+            fi
+            exit 0
+          fi
+
+          release_options=(--title "Paperless Scan $RELEASE_TAG" --generate-notes --draft)
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            release_options+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" "$ARCHIVE_NAME" "${tag_options[@]}" "${release_options[@]}"

@@ -56,6 +56,12 @@ dotnet publish PaperlessScan.csproj -c Release -r win-x64 --self-contained
 
 The app is in `bin/Release/net10.0-windows/win-x64/publish`. Keep the published files together.
 
+## Build and release on GitHub
+
+GitHub Actions builds a self-contained Windows x64 ZIP on each push to `main`. Download the ZIP from the **Artifacts** section of the latest successful **Build Windows** run.
+
+To prepare a release, open **Actions → Build Windows → Run workflow**, select `main`, and enter a version such as `1.2.1`. The workflow uses that version in the executable and ZIP, attaches the ZIP to a draft under **Releases**, and generates release notes. Review the draft there and click **Publish release** when it is ready. Leaving the version empty only builds the ZIP. Pushing a version tag such as `v1.2.1` also prepares a draft.
+
 The app uses [NAPS2 SDK](https://www.naps2.com/sdk) for scanning, the [Paperless-ngx REST API](https://docs.paperless-ngx.com/api/) for upload and task status, and Tesseract's Apache-licensed [orientation model](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0).
 
 The Windows package includes unmodified [NAPS2 SDK 1.6.1 components](https://github.com/cyanfish/naps2/tree/c6c762214293097c522fc1b7656f106fbb66a7f2) and the [NAPS2 Tesseract 1.4.0 build](https://github.com/cyanfish/naps2-tesseract/tree/95d99470446d1b87610d20dab8b9ab277b39e5dc).
