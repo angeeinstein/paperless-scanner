@@ -210,5 +210,20 @@
   "HintUnknownDate": "Ich weiß nicht, welches Datum auf dem Dokument steht",
   "HintBack": "Zurück zur Vorschau",
   "HintNeedsAnswer": "Gib zu jeder Frage eine kurze Antwort oder wähle „Weiß ich nicht“.",
-  "HintSaveFailed": "Die Antworten zur Einordnung konnten auf diesem Computer nicht gespeichert werden."
+  "HintSaveFailed": "Die Antworten zur Einordnung konnten auf diesem Computer nicht gespeichert werden.",
+  "AccessSetup": "Cloudflare Access (optional)",
+  "AccessHelp": "Nur nötig, wenn die Paperless-Adresse durch Cloudflare Access geschützt ist. Gib das Service-Token ein, das für diesen PC erstellt wurde.",
+  "AccessId": "Client-_ID",
+  "AccessSecret": "Client-Secre_t",
+  "BadAccessToken": "Gib Client-ID und Client-Secret des Cloudflare-Service-Tokens ein oder lass beide Felder leer.",
+  "AccessNeedsHttps": "Verwende mit einem Cloudflare-Service-Token eine https://-Adresse.",
+  "AccessBlocked": "Cloudflare Access hat die Verbindung blockiert. Prüfe das Service-Token im Profil und die zugehörige Service-Auth-Richtlinie in Cloudflare.",
+  "NoteHttpError": "Paperless konnte die Notiz nicht speichern (HTTP {0}).",
+  "NoteHeading": "Angaben beim Scannen",
+  "NoteSender": "Absender: {0}",
+  "NoteDescription": "Thema: {0}",
+  "NoteDate": "Datum auf dem Dokument: {0}",
+  "AddingNote": "Deine Antworten werden als Notiz hinzugefügt…",
+  "NotePending": "Deine Antworten konnten noch nicht als Notiz hinzugefügt werden. Die App versucht es beim nächsten Start erneut.",
+  "NoteFailed": "Deine Antworten konnten weder als Notiz hinzugefügt noch auf diesem Computer gespeichert werden."
 }

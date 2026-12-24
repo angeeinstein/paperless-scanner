@@ -36,7 +36,7 @@ internal sealed record PaperlessSettings(ScannerProfile? Scanner, IReadOnlyList<
         if (saved.Profiles is null)
             throw new InvalidDataException(T("SettingsIncomplete"));
         var profiles = saved.Profiles.Select(profile => new UploadProfile(profile.Id, profile.Name,
-            ReadConnection(profile.Address, profile.EncryptedToken), profile.Tags ?? [], profile.Classification)
+            ReadConnection(profile.Address, profile.EncryptedToken, profile.AccessId, profile.EncryptedAccessSecret), profile.Tags ?? [], profile.Classification)
             { AskForHints = profile.AskForHints }).ToArray();
         return new PaperlessSettings(saved.Scanner, profiles, saved.ActiveId);
     }
@@ -61,18 +61,26 @@ internal sealed record PaperlessSettings(ScannerProfile? Scanner, IReadOnlyList<
     {
         var profiles = Profiles.Select(profile => new SavedProfile(profile.Id, profile.Name,
             profile.Connection.Server.AbsoluteUri, Protect(profile.Connection.ApiToken), profile.Tags, profile.Classification,
-            profile.AskForHints)).ToArray();
+            profile.AskForHints, profile.Connection.Access?.ClientId,
+            profile.Connection.Access is { } access ? Protect(access.ClientSecret) : null)).ToArray();
         return JsonSerializer.Serialize(new SavedSettings(Scanner, profiles, ActiveId));
     }
 
-    private static PaperlessConnection ReadConnection(string address, string encrypted)
+    private static PaperlessConnection ReadConnection(string address, string encrypted, string? accessId = null,
+        string? encryptedAccessSecret = null)
     {
         if (string.IsNullOrEmpty(address) || string.IsNullOrEmpty(encrypted))
             throw new InvalidDataException(T("SettingsIncomplete"));
+        return PaperlessConnection.Create(address, Unprotect(encrypted), accessId,
+            string.IsNullOrEmpty(encryptedAccessSecret) ? null : Unprotect(encryptedAccessSecret));
+    }
+
+    private static string Unprotect(string encrypted)
+    {
         byte[] buffer = ProtectedData.Unprotect(Convert.FromBase64String(encrypted), null, DataProtectionScope.CurrentUser);
         try
         {
-            return PaperlessConnection.Create(address, Encoding.UTF8.GetString(buffer));
+            return Encoding.UTF8.GetString(buffer);
         }
         finally
         {
@@ -95,7 +103,8 @@ internal sealed record PaperlessSettings(ScannerProfile? Scanner, IReadOnlyList<
 
     private sealed record LegacySettings(string Address, string EncryptedToken, ScannerProfile? Scanner);
     private sealed record SavedProfile(Guid Id, string Name, string Address, string EncryptedToken,
-        UploadTag[] Tags, ClassificationDefault? Classification, bool AskForHints);
+        UploadTag[] Tags, ClassificationDefault? Classification, bool AskForHints,
+        string? AccessId = null, string? EncryptedAccessSecret = null);
     private sealed record SavedSettings(ScannerProfile? Scanner, SavedProfile[] Profiles, Guid? ActiveId);
 }
 

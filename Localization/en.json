@@ -210,5 +210,20 @@
   "HintUnknownDate": "I don’t know the document date",
   "HintBack": "Back to review",
   "HintNeedsAnswer": "Enter a short answer or choose ‘I don’t know’ for each question.",
-  "HintSaveFailed": "The sorting answers could not be saved on this computer."
+  "HintSaveFailed": "The sorting answers could not be saved on this computer.",
+  "AccessSetup": "Cloudflare Access (optional)",
+  "AccessHelp": "Only needed if the Paperless address is protected by Cloudflare Access. Enter the service token created for this PC.",
+  "AccessId": "Client _ID",
+  "AccessSecret": "Client secre_t",
+  "BadAccessToken": "Enter both the Client ID and the Client Secret of the Cloudflare service token, or leave both empty.",
+  "AccessNeedsHttps": "Use an https:// address with a Cloudflare service token.",
+  "AccessBlocked": "Cloudflare Access blocked the connection. Check the service token in the profile and its Service Auth policy in Cloudflare.",
+  "NoteHttpError": "Paperless could not save the note (HTTP {0}).",
+  "NoteHeading": "Details from scanning",
+  "NoteSender": "Sender: {0}",
+  "NoteDescription": "About: {0}",
+  "NoteDate": "Date on document: {0}",
+  "AddingNote": "Adding your answers as a note…",
+  "NotePending": "Your answers could not be added as a note yet. The app will try again the next time it starts.",
+  "NoteFailed": "Your answers could not be added as a note or saved on this computer."
 }
