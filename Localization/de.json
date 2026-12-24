@@ -226,6 +226,8 @@
   "AddingNote": "Deine Antworten werden als Notiz hinzugefügt…",
   "NotePending": "Deine Antworten konnten noch nicht als Notiz hinzugefügt werden. Die App versucht es beim nächsten Start erneut.",
   "NoteFailed": "Deine Antworten konnten weder als Notiz hinzugefügt noch auf diesem Computer gespeichert werden.",
+  "ScanAnotherFailed": "Diese Seite konnte nicht gescannt werden: {0}\n\nDie bisher gescannten Seiten sind noch da. Seite noch einmal scannen?",
+  "CloseBusyPrompt": "Paperless Scan arbeitet noch. Wenn du jetzt schließt, kann dieser Scan oder die Übertragung verloren gehen. Trotzdem schließen?",
   "ChristmasSetting": "Weihnachtsdesign (1. Dezember bis 6. Januar)",
   "ChristmasGreeting": "Frohe Weihnachten!",
   "ChristmasHint": "Klick und wirf einen Schneeball!",

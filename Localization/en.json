@@ -226,6 +226,8 @@
   "AddingNote": "Adding your answers as a note…",
   "NotePending": "Your answers could not be added as a note yet. The app will try again the next time it starts.",
   "NoteFailed": "Your answers could not be added as a note or saved on this computer.",
+  "ScanAnotherFailed": "This page could not be scanned: {0}\n\nThe pages scanned so far are still here. Try the page again?",
+  "CloseBusyPrompt": "Paperless Scan is still working. If you close it now, this scan or upload may be lost. Close anyway?",
   "ChristmasSetting": "Christmas theme (1 December to 6 January)",
   "ChristmasGreeting": "Merry Christmas!",
   "ChristmasHint": "Click to throw a snowball!",

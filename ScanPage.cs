@@ -27,11 +27,16 @@ internal sealed record ScanPage(string SourceName, BitmapSource Image, ScannedIm
         return new ScanPage(name, DecodeJpeg(original, 1100), original);
     }
 
-    public BitmapSource ForOrientationCheck()
+    public BitmapSource ForOrientationCheck() => Decode(1800);
+
+    /// <summary>The page as it was scanned, for reading small print.</summary>
+    public BitmapSource FullSize() => Decode(int.MaxValue);
+
+    private BitmapSource Decode(int limit)
     {
         if (Original is null)
             return Image;
-        BitmapSource decoded = DecodeJpeg(Original, 1800);
+        BitmapSource decoded = DecodeJpeg(Original, limit);
         return Rotation == 0 ? decoded : Transform(decoded, new RotateTransform(Rotation));
     }
 

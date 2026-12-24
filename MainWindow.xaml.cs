@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private int rotatedPages;
     private bool busy;
     private bool zoomed;
+    private ScanPage? detailPage;
     private bool updatingProfilePicker;
 
     public MainWindow()
@@ -103,9 +104,26 @@ public partial class MainWindow : Window
             AddPages(await Acquire(profile, T("Scanning")));
             if (profile.Mode == ScanMode.GlassMultiple)
             {
-                while (UiPrompt.Show(this, T("ScanAnotherPrompt"), T("ScanAnother"),
-                           MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-                    AddPages(await Acquire(profile, T("Scanning")));
+                string prompt = T("ScanAnotherPrompt");
+                bool failed = false;
+                while (UiPrompt.Show(this, prompt, T("ScanAnother"), MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                {
+                    try
+                    {
+                        var added = await Acquire(profile, T("Scanning"));
+                        AddPages([.. added.Select(page => page with { Number = pages.Count + page.Number })]);
+                        prompt = T("ScanAnotherPrompt");
+                        failed = false;
+                    }
+                    catch (Exception error)
+                    {
+                        prompt = T("ScanAnotherFailed", error.Message);
+                        failed = true;
+                    }
+                }
+                // A page may be missing, so do not send the document without a review.
+                if (failed)
+                    profile = profile with { ReviewBeforeSending = true };
             }
             if (profile.Mode == ScanMode.ManualDuplex)
             {
@@ -458,9 +476,6 @@ public partial class MainWindow : Window
 
     private async void Upload(object sender, RoutedEventArgs args)
     {
-        if (settings.ActiveProfile is null && (!ConfigureConnection(openPaperless: true) || settings.ActiveProfile is null))
-            return;
-
         if (unfinishedDuplex is { } profile)
         {
             await RunAsync(T("WaitingBacks"), T("ScanFailed"), async () =>
@@ -472,6 +487,9 @@ public partial class MainWindow : Window
             });
             return;
         }
+
+        if (settings.ActiveProfile is null && (!ConfigureConnection(openPaperless: true) || settings.ActiveProfile is null))
+            return;
 
         if (uploadUncertain && UiPrompt.Show(this, T("UncertainPrevious"), T("CheckDuplicate"),
                 MessageBoxButton.YesNo, MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -663,11 +681,18 @@ public partial class MainWindow : Window
         bool showDetail = page is not null && zoomed;
         PagePreview.Visibility = page is not null && !showDetail ? Visibility.Visible : Visibility.Collapsed;
         ZoomScroll.Visibility = showDetail ? Visibility.Visible : Visibility.Collapsed;
-        DetailPreview.Source = showDetail ? page!.Image : null;
-        if (showDetail)
+        if (!showDetail)
         {
-            DetailPreview.Width = Math.Max(760, page!.Image.PixelWidth);
-            DetailPreview.Height = DetailPreview.Width * page.Image.PixelHeight / page.Image.PixelWidth;
+            detailPage = null;
+            DetailPreview.Source = null;
+        }
+        else if (detailPage != page)
+        {
+            detailPage = page;
+            BitmapSource detail = page!.FullSize();
+            DetailPreview.Source = detail;
+            DetailPreview.Width = Math.Clamp(detail.PixelWidth, 760, 1240);
+            DetailPreview.Height = DetailPreview.Width * detail.PixelHeight / detail.PixelWidth;
         }
         ZoomButton.Visibility = page is null ? Visibility.Collapsed : Visibility.Visible;
         ZoomButton.Content = T(zoomed ? "FitPage" : "ZoomIn");
@@ -749,6 +774,10 @@ public partial class MainWindow : Window
         if (busy)
         {
             args.Cancel = true;
+            // A scanner driver that hangs could keep the process alive, so end it directly.
+            if (UiPrompt.Show(this, T("CloseBusyPrompt"), T("CloseTitle"), MessageBoxButton.YesNo, MessageBoxResult.No)
+                == MessageBoxResult.Yes)
+                Environment.Exit(0);
             return;
         }
 
