@@ -15,6 +15,16 @@
                        TextWrapping="Wrap" Margin="0,5,0,0"/>
             <TextBlock x:Name="HttpHint" Text="{DynamicResource HttpHint}" Foreground="#8A4B18"
                        Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <Expander x:Name="AccessSetup" Header="{DynamicResource AccessSetup}" Margin="0,12,0,0">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="{DynamicResource AccessHelp}" Style="{StaticResource MutedText}"
+                               TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <Label Target="{Binding ElementName=AccessId}" Content="{DynamicResource AccessId}" Padding="0,0,0,5"/>
+                    <TextBox x:Name="AccessId" Margin="0,0,0,12"/>
+                    <Label Target="{Binding ElementName=AccessSecret}" Content="{DynamicResource AccessSecret}" Padding="0,0,0,5"/>
+                    <PasswordBox x:Name="AccessSecret"/>
+                </StackPanel>
+            </Expander>
             <DockPanel Margin="0,20,0,8" LastChildFill="True">
                 <Button x:Name="LoadButton" DockPanel.Dock="Right" Content="{DynamicResource LoadCatalog}" Click="LoadCatalog" Margin="8,0,0,0"/>
                 <TextBlock Text="{DynamicResource UploadDefaults}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>

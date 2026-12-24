@@ -7,8 +7,18 @@ Put one document in the feeder or on the glass, then press **Scan and review**. 
 1. Install the scanner driver for the Brother multifunction printer. Extract the Windows x64 ZIP to a folder you want to keep. Run **Create desktop shortcut.cmd**, then open **Paperless Scan** from the desktop.
 2. Open **Settings** and choose the interface language. The first launch uses German on German-language Windows and English otherwise.
 3. Use **Find scanners** and pick the printer. Start with **Windows scanner driver (WIA)**. If it cannot see the scanner or use its feeder, try **Manufacturer driver (TWAIN)** after installing Brother's driver. Choose the usual scan mode and paper size.
-4. Open **Advanced Paperless setup** and choose **Add profile**. Enter a recognizable name, the server's base address, and the API token from **My Profile** in the account that should own the scans. Save the profile, then save Settings. An address with a subfolder, such as `https://example.com/paperless/`, works too.
+4. Open **Advanced Paperless setup** and choose **Add profile**. Enter a recognizable name, the server's base address, and the API token from **My Profile** in the account that should own the scans. Save the profile, then save Settings. An address with a subfolder, such as `https://example.com/paperless/`, works too. If Cloudflare Access protects the address, also follow [Cloudflare Access](#cloudflare-access).
 5. Do one test scan with ordinary paper before archiving originals.
+
+## Cloudflare Access
+
+The app cannot sign in through the Cloudflare Access login page, so it uses a service token instead:
+
+1. In the Cloudflare Zero Trust dashboard, create a service token. Use one per PC, so that you can revoke a single PC later. Cloudflare shows the secret only once. Note when the token expires.
+2. Add a policy with the action **Service Auth** to the Access application of Paperless and include the service token. Keep the existing login policy for browsers.
+3. In the upload profile, open **Cloudflare Access (optional)** and enter the Client ID and Client Secret.
+
+The token only gets the app past Cloudflare. Paperless still checks the API token. Both secrets are encrypted for the current Windows user.
 
 ## Family accounts and upload defaults
 
@@ -22,7 +32,9 @@ The account needs permission to add documents and see its import tasks. Loading 
 
 In an upload profile, enable **Ask sorting questions before sending**. The app asks who sent the document, what it is about, and what date appears on it. Free text and **I don’t know** work for every question. Typing a sender offers up to three matches from the account’s Paperless correspondents when its token has access to that catalog. You can keep your own wording. Use the profile’s normal classification default to start these documents at a status such as **Ungeprüft**.
 
-The app writes answers to `%LOCALAPPDATA%\PaperlessScan\classification-outbox` as a small JSON file for each accepted upload with at least one answer. A versioned record carries the server address, profile ID, import task ID, confirmed document ID if available, timestamp, and the answers. It contains no PDF or API token. An entry with a missing document ID can be reconciled using its import task, then classified after import is confirmed. These files are local until a server-side receiver is added. A future receiver can remove consumed drafts without affecting the document or its search results.
+Once Paperless confirms the import, the app adds the answers to the document as a note, written by the account that uploaded it. Questions answered with **I don’t know** are left out. Notes are included in the Paperless search. The account needs permission to view and add notes.
+
+Until the note is added, the answers are kept in `%LOCALAPPDATA%\PaperlessScan\classification-outbox` as one small JSON file per upload, without the PDF or any token. If the app was closed or offline, it tries again at the next start with the same upload profile.
 
 ## Scan modes
 

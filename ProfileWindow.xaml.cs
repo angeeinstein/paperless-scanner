@@ -23,6 +23,9 @@ public partial class ProfileWindow : Window
         ProfileName.Text = profile?.Name ?? "";
         ServerAddress.Text = profile?.Connection.Server.AbsoluteUri ?? serverAddress ?? "";
         Token.Password = profile?.Connection.ApiToken ?? "";
+        AccessId.Text = profile?.Connection.Access?.ClientId ?? "";
+        AccessSecret.Password = profile?.Connection.Access?.ClientSecret ?? "";
+        AccessSetup.IsExpanded = profile?.Connection.Access is not null;
         AskForHints.IsChecked = profile?.AskForHints ?? false;
         ServerAddress.TextChanged += (_, _) => UpdateHttpHint();
         UpdateHttpHint();
@@ -66,7 +69,7 @@ public partial class ProfileWindow : Window
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(automatic ? 8 : 20));
         catalogLoad = timeout;
-        LoadButton.IsEnabled = ServerAddress.IsEnabled = Token.IsEnabled = false;
+        LoadButton.IsEnabled = ServerAddress.IsEnabled = Token.IsEnabled = AccessSetup.IsEnabled = false;
         SaveButton.IsEnabled = automatic;
         Feedback.Text = T("LoadingCatalog");
 
@@ -108,7 +111,7 @@ public partial class ProfileWindow : Window
             if (catalogLoad == timeout)
             {
                 catalogLoad = null;
-                LoadButton.IsEnabled = SaveButton.IsEnabled = ServerAddress.IsEnabled = Token.IsEnabled = true;
+                LoadButton.IsEnabled = SaveButton.IsEnabled = ServerAddress.IsEnabled = Token.IsEnabled = AccessSetup.IsEnabled = true;
             }
         }
     }
@@ -210,7 +213,8 @@ public partial class ProfileWindow : Window
         }
     }
 
-    private PaperlessConnection ReadConnection() => PaperlessConnection.Create(ServerAddress.Text, Token.Password);
+    private PaperlessConnection ReadConnection() => PaperlessConnection.Create(ServerAddress.Text, Token.Password,
+        AccessId.Text, AccessSecret.Password);
 
     private static bool IsSameConnection(PaperlessConnection? first, PaperlessConnection second) =>
         first?.Server == second.Server && first.ApiToken == second.ApiToken;

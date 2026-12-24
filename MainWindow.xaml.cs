@@ -48,6 +48,19 @@ public partial class MainWindow : Window
         SelectDefaultMode();
         UpdateProfilePicker();
         Refresh();
+        Loaded += async (_, _) => await DeliverQueuedHints();
+    }
+
+    // Answers stay queued if the app was closed or offline before their note could be added.
+    private async Task DeliverQueuedHints()
+    {
+        var profiles = settings.Profiles;
+        foreach (var entry in await Task.Run(QueuedScanHints.LoadAll))
+        {
+            var profile = profiles.FirstOrDefault(item => item.Id == entry.ProfileId && item.Connection.Server == entry.Server);
+            if (profile is not null)
+                await entry.TryDeliverAsync(profile.Connection);
+        }
     }
 
     private bool HasDocument => pages.Count > 0 || importedPdf is not null;
@@ -542,12 +555,20 @@ public partial class MainWindow : Window
         }
 
         int corrected = rotatedPages;
-        var completedHints = pendingHints is null ? null : pendingHints with { DocumentId = result.DocumentId };
+        string noteStatus = "";
+        if (pendingHints is not null)
+        {
+            var completedHints = pendingHints with { DocumentId = result.DocumentId };
+            bool saved = completedHints.TrySave();
+            StatusText.Text = T("AddingNote");
+            if (!await completedHints.TryDeliverAsync(target))
+                noteStatus = " " + T(saved ? "NotePending" : "NoteFailed");
+        }
         ClearDocument();
         lastImportSucceeded = true;
         string reference = result.Detail is { Length: > 0 } ? T("DocumentReference", result.Detail) : "";
         string rotation = corrected > 0 ? T(corrected == 1 ? "RotatedOne" : "RotatedMany", corrected) : "";
-        StatusText.Text = WithHintSaveWarning($"{T("ImportedHeading")}{reference}{rotation}.", completedHints);
+        StatusText.Text = $"{T("ImportedHeading")}{reference}{rotation}.{noteStatus}";
     }
 
     private static string WithHintSaveWarning(string status, QueuedScanHints? hints) =>
