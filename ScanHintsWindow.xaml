@@ -1,0 +1,55 @@
+<Window x:Class="PaperlessScan.ScanHintsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource ScanHintsTitle}" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="390"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="PreviewPanel" Width="230" MaxHeight="430" Margin="0,0,20,0" Padding="8"
+                    VerticalAlignment="Top" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="8" Visibility="Collapsed">
+                <Image x:Name="PageImage" Stretch="Uniform" AutomationProperties.Name="{DynamicResource Preview}"/>
+            </Border>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="{DynamicResource ScanHintsTitle}" FontSize="23" FontWeight="SemiBold"/>
+                <TextBlock Text="{DynamicResource ScanHintsHelp}" Style="{StaticResource MutedText}"
+                           TextWrapping="Wrap" Margin="0,6,0,14"/>
+
+                <Label Target="{Binding ElementName=Sender}" Content="{DynamicResource HintSender}" Padding="0,0,0,5"/>
+                <TextBox x:Name="Sender" MaxLength="128" TextChanged="SenderChanged"/>
+                <ItemsControl x:Name="SenderSuggestions" Margin="0,4,0,0" Visibility="Collapsed">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding}" Click="ChooseSender" HorizontalContentAlignment="Left"
+                                    MinHeight="30" Padding="8,3" Margin="0,1"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox x:Name="UnknownSender" Content="{DynamicResource HintUnknown}" Margin="0,6,0,13"
+                          AutomationProperties.Name="{DynamicResource HintUnknownSender}" Click="UnknownChanged"/>
+
+                <Label Target="{Binding ElementName=Description}" Content="{DynamicResource HintDescription}" Padding="0,0,0,5"/>
+                <TextBox x:Name="Description" MaxLength="240"/>
+                <CheckBox x:Name="UnknownDescription" Content="{DynamicResource HintUnknown}" Margin="0,6,0,13"
+                          AutomationProperties.Name="{DynamicResource HintUnknownDescription}" Click="UnknownChanged"/>
+
+                <Label Target="{Binding ElementName=DocumentDate}" Content="{DynamicResource HintDate}" Padding="0,0,0,5"/>
+                <TextBox x:Name="DocumentDate" MaxLength="80"/>
+                <CheckBox x:Name="UnknownDate" Content="{DynamicResource HintUnknown}" Margin="0,6,0,0"
+                          AutomationProperties.Name="{DynamicResource HintUnknownDate}" Click="UnknownChanged"/>
+
+                <TextBlock x:Name="Feedback" Foreground="#A22222" TextWrapping="Wrap" Visibility="Collapsed"
+                           AutomationProperties.LiveSetting="Assertive" Margin="0,10,0,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Content="{DynamicResource HintBack}" IsCancel="True" Margin="0,0,8,0"/>
+                    <Button Content="{DynamicResource SendPaperless}" IsDefault="True"
+                            Style="{StaticResource PrimaryButton}" Click="Send"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>

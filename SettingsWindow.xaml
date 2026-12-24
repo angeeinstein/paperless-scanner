@@ -1,0 +1,67 @@
+<Window x:Class="PaperlessScan.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource SettingsTitle}" Width="500" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Surface}"
+        Style="{StaticResource {x:Type Window}}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24">
+        <Label Target="{Binding ElementName=LanguageChoice}" Content="{DynamicResource Language}" Padding="0,0,0,5"/>
+        <ComboBox x:Name="LanguageChoice" AutomationProperties.Name="{DynamicResource LanguageName}" MinHeight="34"
+                  VerticalContentAlignment="Center" Margin="0,0,0,16">
+            <ComboBoxItem Content="English" Tag="en"/>
+            <ComboBoxItem Content="Deutsch" Tag="de"/>
+        </ComboBox>
+        <TextBlock Text="{DynamicResource Scanner}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <DockPanel LastChildFill="True" Margin="0,0,0,8">
+            <Button x:Name="FindButton" DockPanel.Dock="Right" Content="{DynamicResource FindScanners}" Click="FindScanners" Margin="8,0,0,0"/>
+            <ComboBox x:Name="DriverChoice" AutomationProperties.Name="{DynamicResource ScannerDriver}" VerticalContentAlignment="Center"
+                      SelectionChanged="DriverChanged">
+                <ComboBoxItem Content="{DynamicResource WiaDriver}"/>
+                <ComboBoxItem Content="{DynamicResource TwainDriver}"/>
+            </ComboBox>
+        </DockPanel>
+        <ComboBox x:Name="DeviceChoice" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource Scanner}"
+                  MinHeight="34" VerticalContentAlignment="Center"/>
+        <TextBlock x:Name="ScannerHint" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="110"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,8,0">
+                <Label Target="{Binding ElementName=SourceChoice}" Content="{DynamicResource DefaultScanMode}" Padding="0,0,0,5"/>
+                <ComboBox x:Name="SourceChoice" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource DefaultScanModeName}"
+                          MinHeight="34" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <Label Target="{Binding ElementName=PaperSizeChoice}" Content="{DynamicResource PaperSize}" Padding="0,0,0,5"/>
+                <ComboBox x:Name="PaperSizeChoice" AutomationProperties.Name="{DynamicResource PaperSizeName}"
+                          MinHeight="34" VerticalContentAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+        <CheckBox x:Name="RotateBacks" Content="{DynamicResource RotateBacks}" Margin="0,10,0,0"/>
+        <CheckBox x:Name="ReviewBeforeSending" Content="{DynamicResource ReviewBeforeSending}" Margin="0,8,0,0"/>
+        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,18,0,12"/>
+        <Expander x:Name="PaperlessSetup" Header="{DynamicResource AdvancedPaperless}">
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{DynamicResource ProfilesHelp}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <ListBox x:Name="ProfilesList" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource Profiles}"
+                         MinHeight="52" MaxHeight="110" SelectionChanged="ProfileSelectionChanged" BorderBrush="{StaticResource Line}"/>
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="{DynamicResource AddProfile}" Click="AddProfile" Margin="0,0,8,0"/>
+                    <Button x:Name="EditProfileButton" Content="{DynamicResource EditProfile}" Click="EditProfile" Margin="0,0,8,0"/>
+                    <Button x:Name="RemoveProfileButton" Content="{DynamicResource Remove}" Click="RemoveProfile"/>
+                </WrapPanel>
+            </StackPanel>
+        </Expander>
+        <TextBlock x:Name="ErrorText" Foreground="#A22222" TextWrapping="Wrap" Visibility="Collapsed"
+                   AutomationProperties.LiveSetting="Assertive" Margin="0,10,0,0"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="SaveSettingsButton" Content="{DynamicResource SaveSettings}" IsDefault="True" Click="SaveSettings" Style="{StaticResource PrimaryButton}"/>
+        </StackPanel>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

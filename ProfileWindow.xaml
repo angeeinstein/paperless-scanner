@@ -1,0 +1,54 @@
+<Window x:Class="PaperlessScan.ProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource ProfileTitle}" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24">
+            <Label Target="{Binding ElementName=ProfileName}" Content="{DynamicResource ProfileName}" Padding="0,0,0,5"/>
+            <TextBox x:Name="ProfileName" MaxLength="50" Margin="0,0,0,12"/>
+            <Label Target="{Binding ElementName=ServerAddress}" Content="{DynamicResource ServerAddress}" Padding="0,0,0,5"/>
+            <TextBox x:Name="ServerAddress" AutomationProperties.HelpText="{DynamicResource ServerExample}" Margin="0,0,0,12"/>
+            <Label Target="{Binding ElementName=Token}" Content="{DynamicResource ApiToken}" Padding="0,0,0,5"/>
+            <PasswordBox x:Name="Token"/>
+            <TextBlock Text="{DynamicResource ProfileTokenHelp}" Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <TextBlock x:Name="HttpHint" Text="{DynamicResource HttpHint}" Foreground="#8A4B18"
+                       Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <DockPanel Margin="0,20,0,8" LastChildFill="True">
+                <Button x:Name="LoadButton" DockPanel.Dock="Right" Content="{DynamicResource LoadCatalog}" Click="LoadCatalog" Margin="8,0,0,0"/>
+                <TextBlock Text="{DynamicResource UploadDefaults}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="{DynamicResource DefaultTags}" FontWeight="SemiBold" Margin="0,0,0,5"/>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="6">
+                <Grid>
+                    <TextBlock x:Name="TagHint" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4"/>
+                    <ScrollViewer MaxHeight="128" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="Tags">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Tag.Name}" IsChecked="{Binding Selected, Mode=TwoWay}" Margin="4,3"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+            <Label Target="{Binding ElementName=Field}" Content="{DynamicResource ClassificationField}" Padding="0,0,0,5" Margin="0,12,0,0"/>
+            <ComboBox x:Name="Field" DisplayMemberPath="Name" SelectionChanged="FieldChanged" MinHeight="34"
+                      VerticalContentAlignment="Center"/>
+            <TextBox x:Name="FieldText" AutomationProperties.Name="{DynamicResource FieldValue}" MaxLength="128"
+                     Visibility="Collapsed" Margin="0,6,0,0"/>
+            <ComboBox x:Name="FieldOption" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource FieldValue}"
+                      Visibility="Collapsed" MinHeight="34" VerticalContentAlignment="Center" Margin="0,6,0,0"/>
+            <CheckBox x:Name="AskForHints" Content="{DynamicResource AskForHints}" Margin="0,14,0,0"/>
+            <TextBlock x:Name="Feedback" Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0,0,8,0"/>
+                <Button x:Name="SaveButton" Content="{DynamicResource SaveProfile}" Click="SaveProfile"
+                        IsDefault="True" Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
