@@ -1,0 +1,62 @@
+<Window x:Class="PaperlessVirtualScanner.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Paperless Virtual Scanner" Width="660" Height="525" MinWidth="530" MinHeight="460"
+        FontFamily="Segoe UI" FontSize="14" Background="#F3F6F5" Foreground="#172D2A">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Virtual scanner" FontSize="27" FontWeight="SemiBold"/>
+            <TextBlock Text="Load PDFs and images in the order you want them scanned."
+                       Foreground="#536762" Margin="0,6,0,14"/>
+        </StackPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button Content="Add PDFs or images" Click="AddFiles" DockPanel.Dock="Left" Margin="0,0,10,0"/>
+            <Button x:Name="InstallButton" Content="Install TWAIN scanner" Click="InstallScanner"
+                    DockPanel.Dock="Right" Margin="8,0,0,0"/>
+            <TextBlock x:Name="SourceStatus" Foreground="#536762" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="FileList" MinHeight="90" AutomationProperties.Name="Files in scan order"
+                     BorderBrush="#D5DFDC" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" Margin="3"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                <Button Content="Move up" Click="MoveUp" Margin="0,0,0,6"/>
+                <Button Content="Move down" Click="MoveDown" Margin="0,0,0,6"/>
+                <Button Content="Remove" Click="RemoveFile"/>
+            </StackPanel>
+        </Grid>
+        <WrapPanel Grid.Row="3" Margin="0,0,0,12" VerticalAlignment="Center">
+            <Label Content="Rotate pages" Target="{Binding ElementName=Rotation}" Padding="0,6,8,6"/>
+            <ComboBox x:Name="Rotation" Width="78" MinHeight="30" SelectedIndex="0" Margin="0,0,13,0">
+                <ComboBoxItem Content="0°"/>
+                <ComboBoxItem Content="90°"/>
+                <ComboBoxItem Content="180°"/>
+                <ComboBoxItem Content="270°"/>
+            </ComboBox>
+            <CheckBox x:Name="Faded" Content="Faded" VerticalAlignment="Center" Margin="0,0,13,0"/>
+            <CheckBox x:Name="LowDetail" Content="Low detail" VerticalAlignment="Center"/>
+        </WrapPanel>
+        <DockPanel Grid.Row="4" LastChildFill="True">
+            <Button x:Name="LoadButton" Content="Load scanner" Click="LoadScanner" IsDefault="True"
+                    DockPanel.Dock="Right" FontWeight="SemiBold" Margin="12,0,0,0"/>
+            <TextBlock x:Name="Feedback" Foreground="#536762" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+    </Grid>
+</Window>

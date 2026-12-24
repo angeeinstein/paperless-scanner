@@ -19,6 +19,7 @@
                       SelectionChanged="DriverChanged">
                 <ComboBoxItem Content="{DynamicResource WiaDriver}"/>
                 <ComboBoxItem Content="{DynamicResource TwainDriver}"/>
+                <ComboBoxItem Content="{DynamicResource Twain64Driver}"/>
             </ComboBox>
         </DockPanel>
         <ComboBox x:Name="DeviceChoice" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource Scanner}"

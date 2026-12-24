@@ -1,5 +1,6 @@
 import argparse
 import json
+from collections.abc import Set
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -22,14 +23,38 @@ REQUIRED_FILES = {
 NOTICE_PREFIXES = ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES")
 
 
-def add_notices(archive: ZipFile, package_roots: list[Path], package_path: str, label: str) -> None:
+def add_notices(archive: ZipFile, package_roots: list[Path], package_path: str, label: str, prefix: str = PREFIX) -> None:
     for package_root in package_roots:
         folder = package_root / package_path
         if folder.is_dir():
             for notice in sorted(folder.iterdir()):
                 if notice.is_file() and notice.name.upper().startswith(NOTICE_PREFIXES):
-                    archive.write(notice, f"{PREFIX}licenses/{label}/{notice.name}")
+                    archive.write(notice, f"{prefix}licenses/{label}/{notice.name}")
             return
+
+
+def add_published_files(archive: ZipFile, published: Path, prefix: str) -> None:
+    for path in sorted(published.rglob("*")):
+        if not path.is_file() or path.suffix.lower() == ".pdb":
+            continue
+        name = prefix + path.relative_to(published).as_posix()
+        if path.suffix.lower() == ".cmd":
+            # Windows batch scripts need CRLF even when Git checks them out with LF.
+            archive.writestr(name, path.read_text(encoding="utf-8").replace("\n", "\r\n"))
+        else:
+            archive.write(path, name)
+
+
+def verify_zip(destination: Path, required: Set[str] = frozenset()) -> None:
+    with ZipFile(destination) as archive:
+        missing = sorted(required.difference(archive.namelist()))
+        if missing:
+            raise ValueError(f"{destination.name} is missing: " + ", ".join(missing))
+        corrupt_file = archive.testzip()
+        if corrupt_file:
+            raise ValueError(f"Unable to read {corrupt_file} from {destination.name}.")
+
+    print(f"{destination} ({destination.stat().st_size / 1024**2:.1f} MiB)")
 
 
 def package_windows(published: Path, destination: Path) -> None:
@@ -47,15 +72,7 @@ def package_windows(published: Path, destination: Path) -> None:
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(destination, "w", ZIP_DEFLATED, compresslevel=5) as archive:
-        for path in sorted(published.rglob("*")):
-            if not path.is_file() or path.suffix.lower() == ".pdb":
-                continue
-            name = PREFIX + path.relative_to(published).as_posix()
-            if path.suffix.lower() == ".cmd":
-                # Windows batch scripts need CRLF even when Git checks them out with LF.
-                archive.writestr(name, path.read_text(encoding="utf-8").replace("\n", "\r\n"))
-            else:
-                archive.write(path, name)
+        add_published_files(archive, published, PREFIX)
 
         for package in sorted(packages):
             entry = assets["libraries"][package]
@@ -67,12 +84,7 @@ def package_windows(published: Path, destination: Path) -> None:
             version = framework["version"]
             add_notices(archive, package_roots, f"{name.lower()}/{version}", f"{name}-{version}")
 
-    with ZipFile(destination) as archive:
-        corrupt_file = archive.testzip()
-        if corrupt_file:
-            raise ValueError(f"Unable to read {corrupt_file} from the Windows ZIP.")
-
-    print(f"{destination} ({destination.stat().st_size / 1024**2:.1f} MiB)")
+    verify_zip(destination)
 
 
 if __name__ == "__main__":

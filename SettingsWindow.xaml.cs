@@ -28,7 +28,9 @@ public partial class SettingsWindow : Window
         SourceChoice.SelectedItem = ScanModeChoice.Options.First(option => option.Mode == (settings.Scanner?.Mode ?? ScanMode.Feeder));
         PaperSizeChoice.ItemsSource = Enum.GetValues<ScanPaperSize>();
         PaperSizeChoice.SelectedItem = settings.Scanner?.PaperSize ?? ScanPaperSize.A4;
-        DriverChoice.SelectedIndex = settings.Scanner?.Driver == Driver.Twain ? 1 : 0;
+        DriverChoice.SelectedIndex = settings.Scanner is { Driver: Driver.Twain } twain
+            ? (twain.UseTwain64 ? 2 : 1)
+            : 0;
         if (settings.Scanner is { } scanner)
         {
             DeviceChoice.ItemsSource = new[] { new DeviceOption(scanner.DeviceId, scanner.DeviceName) };
@@ -42,7 +44,8 @@ public partial class SettingsWindow : Window
 
     internal void ShowPaperlessSetup() => PaperlessSetup.IsExpanded = true;
 
-    private Driver SelectedDriver => DriverChoice.SelectedIndex == 1 ? Driver.Twain : Driver.Wia;
+    private Driver SelectedDriver => DriverChoice.SelectedIndex is 1 or 2 ? Driver.Twain : Driver.Wia;
+    private bool UseTwain64 => DriverChoice.SelectedIndex == 2;
 
     private void DriverChanged(object sender, SelectionChangedEventArgs args)
     {
@@ -61,7 +64,7 @@ public partial class SettingsWindow : Window
         ScannerHint.Text = T("LookingForScanners");
         try
         {
-            var devices = await ScannerService.FindAsync(SelectedDriver);
+            var devices = await ScannerService.FindAsync(SelectedDriver, UseTwain64);
             var choices = devices.Select(device => new DeviceOption(device.ID, device.Name)).ToArray();
             if (choices.Length == 0)
             {
@@ -130,7 +133,7 @@ public partial class SettingsWindow : Window
             var mode = (ScanModeChoice)SourceChoice.SelectedItem;
             ScannerProfile? scanner = DeviceChoice.SelectedItem is DeviceOption device
                 ? new ScannerProfile(SelectedDriver, device.Id, device.Name, mode.Mode, RotateBacks.IsChecked == true,
-                    (ScanPaperSize)PaperSizeChoice.SelectedItem, ReviewBeforeSending.IsChecked == true)
+                    (ScanPaperSize)PaperSizeChoice.SelectedItem, ReviewBeforeSending.IsChecked == true) { UseTwain64 = UseTwain64 }
                 : null;
             var settings = new PaperlessSettings(scanner, profiles.ToArray(), originalActiveId);
             settings.Save();
