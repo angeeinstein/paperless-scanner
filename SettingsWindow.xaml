@@ -8,10 +8,11 @@
     <StackPanel Margin="24">
         <Label Target="{Binding ElementName=LanguageChoice}" Content="{DynamicResource Language}" Padding="0,0,0,5"/>
         <ComboBox x:Name="LanguageChoice" AutomationProperties.Name="{DynamicResource LanguageName}" MinHeight="34"
-                  VerticalContentAlignment="Center" Margin="0,0,0,16">
+                  VerticalContentAlignment="Center" Margin="0,0,0,10">
             <ComboBoxItem Content="English" Tag="en"/>
             <ComboBoxItem Content="Deutsch" Tag="de"/>
         </ComboBox>
+        <CheckBox x:Name="ChristmasChoice" Content="{DynamicResource ChristmasSetting}" Margin="0,0,0,16"/>
         <TextBlock Text="{DynamicResource Scanner}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
         <DockPanel LastChildFill="True" Margin="0,0,0,8">
             <Button x:Name="FindButton" DockPanel.Dock="Right" Content="{DynamicResource FindScanners}" Click="FindScanners" Margin="8,0,0,0"/>

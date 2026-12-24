@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using NAPS2.Scan;
+using PaperlessScan.Christmas;
 using static PaperlessScan.UiText;
 
 namespace PaperlessScan;
@@ -12,17 +13,20 @@ public partial class SettingsWindow : Window
 {
     private readonly ObservableCollection<UploadProfile> profiles;
     private readonly Guid? originalActiveId;
+    private readonly ScannerProfile? originalScanner;
 
     internal SettingsWindow(PaperlessSettings settings, bool allowPaperlessChanges)
     {
         InitializeComponent();
         profiles = new(settings.Profiles);
         originalActiveId = settings.ActiveId;
+        originalScanner = settings.Scanner;
         ProfilesList.ItemsSource = profiles;
         ProfilesList.SelectedItem = settings.ActiveProfile;
         PaperlessSetup.IsEnabled = allowPaperlessChanges;
         ProfileSelectionChanged(this, null);
         LanguageChoice.SelectedIndex = UiText.Language == "de" ? 1 : 0;
+        ChristmasChoice.IsChecked = ChristmasTheme.Enabled;
         MaxHeight = SystemParameters.WorkArea.Height;
         SourceChoice.ItemsSource = ScanModeChoice.Options;
         SourceChoice.SelectedItem = ScanModeChoice.Options.First(option => option.Mode == (settings.Scanner?.Mode ?? ScanMode.Feeder));
@@ -131,13 +135,17 @@ public partial class SettingsWindow : Window
         try
         {
             var mode = (ScanModeChoice)SourceChoice.SelectedItem;
+            var paperSize = (ScanPaperSize)PaperSizeChoice.SelectedItem;
+            bool rotateBacks = RotateBacks.IsChecked == true, review = ReviewBeforeSending.IsChecked == true;
+            // Without a new choice, keep the scanner that already works.
             ScannerProfile? scanner = DeviceChoice.SelectedItem is DeviceOption device
-                ? new ScannerProfile(SelectedDriver, device.Id, device.Name, mode.Mode, RotateBacks.IsChecked == true,
-                    (ScanPaperSize)PaperSizeChoice.SelectedItem, ReviewBeforeSending.IsChecked == true) { UseTwain64 = UseTwain64 }
-                : null;
+                ? new ScannerProfile(SelectedDriver, device.Id, device.Name, mode.Mode, rotateBacks, paperSize, review) { UseTwain64 = UseTwain64 }
+                : originalScanner is null ? null
+                : originalScanner with { Mode = mode.Mode, RotateBacks = rotateBacks, PaperSize = paperSize, ReviewBeforeSending = review };
             var settings = new PaperlessSettings(scanner, profiles.ToArray(), originalActiveId);
             settings.Save();
             SaveLanguage(LanguageChoice.SelectedIndex == 1 ? "de" : "en");
+            ChristmasTheme.Save(ChristmasChoice.IsChecked == true);
             Result = settings;
             DialogResult = true;
         }

@@ -52,6 +52,8 @@ Scans use 300 dpi. Small tilts are straightened by the scanner library. The incl
 
 New scanner setups have **Review scanned pages before sending** enabled. Turn it off in Settings to use **Scan and send** for one-click uploads. If the whole scan looks blank, the app still pauses for review.
 
+From 1 December to 6 January, the start screen shows a small Christmas scene. Turn it off with **Christmas theme** in Settings.
+
 ## If something needs attention
 
 - The app checks for import confirmation for up to 20 minutes. Choose **Check later** to pause waiting, then **Check import** to check the same Paperless task again.

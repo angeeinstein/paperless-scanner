@@ -75,6 +75,34 @@ jobs:
         shell: pwsh
         run: dotnet publish PaperlessScan.csproj -c Release -r win-x64 --self-contained "-p:Version=$env:PACKAGE_VERSION" -o "$env:RUNNER_TEMP/paperless-scan-publish"
 
+      - name: Check that the app starts
+        shell: pwsh
+        run: |
+          # Windows Server turns animations off, but the app should be checked with them.
+          Add-Type -Name Native -Namespace Check -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint parameter, IntPtr value, uint update);'
+          [Check.Native]::SystemParametersInfo(0x1043, 0, [IntPtr]1, 3) | Out-Null
+          $app = Start-Process "$env:RUNNER_TEMP/paperless-scan-publish/PaperlessScan.exe" -PassThru
+          Start-Sleep -Seconds 15
+          $app.Refresh()
+          if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw 'The app did not open its window.' }
+          $busy = $app.TotalProcessorTime
+          Start-Sleep -Seconds 5
+          $app.Refresh()
+          "Processor use while idle: {0:P0} of one core" -f (($app.TotalProcessorTime - $busy).TotalSeconds / 5)
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = [System.Drawing.Bitmap]::new($area.Width, $area.Height)
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $image.Save("$env:RUNNER_TEMP/start-screen.png")
+          if (-not $app.Responding) { throw 'The app stopped responding.' }
+          Stop-Process -Id $app.Id
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/start-screen.png
+          archive: false
+          overwrite: true
+
       - name: Package and verify ZIP
         shell: pwsh
         run: python scripts/package_windows.py "$env:RUNNER_TEMP/paperless-scan-publish" "$env:RUNNER_TEMP/$env:ARCHIVE_NAME"

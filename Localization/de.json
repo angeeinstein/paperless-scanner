@@ -225,5 +225,17 @@
   "NoteDate": "Datum auf dem Dokument: {0}",
   "AddingNote": "Deine Antworten werden als Notiz hinzugefügt…",
   "NotePending": "Deine Antworten konnten noch nicht als Notiz hinzugefügt werden. Die App versucht es beim nächsten Start erneut.",
-  "NoteFailed": "Deine Antworten konnten weder als Notiz hinzugefügt noch auf diesem Computer gespeichert werden."
+  "NoteFailed": "Deine Antworten konnten weder als Notiz hinzugefügt noch auf diesem Computer gespeichert werden.",
+  "ScanAnotherFailed": "Diese Seite konnte nicht gescannt werden: {0}\n\nDie bisher gescannten Seiten sind noch da. Seite noch einmal scannen?",
+  "CloseBusyPrompt": "Paperless Scan arbeitet noch. Wenn du jetzt schließt, kann dieser Scan oder die Übertragung verloren gehen. Trotzdem schließen?",
+  "ChristmasSetting": "Weihnachtsdesign (1. Dezember bis 6. Januar)",
+  "ChristmasGreeting": "Frohe Weihnachten!",
+  "ChristmasHint": "Klick und wirf einen Schneeball!",
+  "ChristmasRollHint": "Zieh durch den Schnee und roll eine große Kugel!",
+  "ChristmasHit1": "He!",
+  "ChristmasHit2": "Brrr, ist das kalt!",
+  "ChristmasHit3": "Na warte!",
+  "ChristmasBack": "Da bin ich wieder!",
+  "ChristmasSent": "Juhu, das Dokument ist angekommen!",
+  "ChristmasSanta": "Ho ho ho!"
 }
