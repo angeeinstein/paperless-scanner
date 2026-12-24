@@ -75,13 +75,37 @@ jobs:
         shell: pwsh
         run: dotnet publish PaperlessScan.csproj -c Release -r win-x64 --self-contained "-p:Version=$env:PACKAGE_VERSION" -o "$env:RUNNER_TEMP/paperless-scan-publish"
 
-      - name: Check that the app starts
+      - name: Package and verify ZIP
+        shell: pwsh
+        run: python scripts/package_windows.py "$env:RUNNER_TEMP/paperless-scan-publish" "$env:RUNNER_TEMP/$env:ARCHIVE_NAME"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/${{ steps.metadata.outputs.archive }}
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Build installer and update package
         shell: pwsh
         run: |
+          dotnet tool install --global vpk --version 1.2.0
+          Expand-Archive "$env:RUNNER_TEMP/$env:ARCHIVE_NAME" "$env:RUNNER_TEMP/installer-files"
+          # The settings are in %LOCALAPPDATA%\PaperlessScan, so the app must be installed under a different ID.
+          vpk pack --packId PaperlessScanApp --packVersion $env:PACKAGE_VERSION --packTitle 'Paperless Scan' --packAuthors angeeinstein `
+            --packDir "$env:RUNNER_TEMP/installer-files/Paperless Scan" --mainExe PaperlessScan.exe --icon assets/paperless-scan.ico `
+            --exclude '.*\.(pdb|cmd)' --delta None --noPortable --outputDir "$env:RUNNER_TEMP/installer"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Move-Item "$env:RUNNER_TEMP/installer/PaperlessScanApp-win-Setup.exe" "$env:RUNNER_TEMP/installer/Paperless-Scan-Setup.exe"
+
+      - name: Install the app and check that it starts
+        shell: pwsh
+        run: |
+          Start-Process "$env:RUNNER_TEMP/installer/Paperless-Scan-Setup.exe" -ArgumentList '--silent' -Wait
           # Windows Server turns animations off, but the app should be checked with them.
           Add-Type -Name Native -Namespace Check -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint parameter, IntPtr value, uint update);'
           [Check.Native]::SystemParametersInfo(0x1043, 0, [IntPtr]1, 3) | Out-Null
-          $app = Start-Process "$env:RUNNER_TEMP/paperless-scan-publish/PaperlessScan.exe" -PassThru
+          $app = Start-Process "$env:LOCALAPPDATA/PaperlessScanApp/current/PaperlessScan.exe" -PassThru
           Start-Sleep -Seconds 15
           $app.Refresh()
           if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw 'The app did not open its window.' }
@@ -103,15 +127,15 @@ jobs:
           archive: false
           overwrite: true
 
-      - name: Package and verify ZIP
-        shell: pwsh
-        run: python scripts/package_windows.py "$env:RUNNER_TEMP/paperless-scan-publish" "$env:RUNNER_TEMP/$env:ARCHIVE_NAME"
-
       - uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/${{ steps.metadata.outputs.archive }}
-          archive: false
+          name: installer
+          path: |
+            ${{ runner.temp }}/installer/Paperless-Scan-Setup.exe
+            ${{ runner.temp }}/installer/PaperlessScanApp-${{ env.PACKAGE_VERSION }}-full.nupkg
+            ${{ runner.temp }}/installer/releases.win.json
           if-no-files-found: error
+          compression-level: 0
           overwrite: true
 
       - name: Publish self-contained virtual scanner
@@ -154,7 +178,11 @@ jobs:
           name: ${{ needs.build.outputs.kit }}
           skip-decompress: true
 
-      - name: Attach both ZIPs to a GitHub release draft
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+
+      - name: Attach the files to a GitHub release draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -164,6 +192,8 @@ jobs:
           KIT_NAME: ${{ needs.build.outputs.kit }}
         shell: bash
         run: |
+          # Installed copies read releases.win.json to find the .nupkg file with the new version.
+          files=(Paperless-Scan-Setup.exe PaperlessScanApp-*-full.nupkg releases.win.json "$ARCHIVE_NAME" "$KIT_NAME")
           tag_ref=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$RELEASE_TAG" \
             --jq ".[] | select(.ref == \"refs/tags/$RELEASE_TAG\") | .ref")
           if [[ -n "$tag_ref" ]]; then
@@ -187,7 +217,7 @@ jobs:
               exit 1
             fi
             missing=()
-            for file in "$ARCHIVE_NAME" "$KIT_NAME"; do
+            for file in "${files[@]}"; do
               if ! jq -e --arg file "$file" '.assets | any(.name == $file)' <<< "$draft" > /dev/null; then
                 missing+=("$file")
               fi
@@ -202,4 +232,4 @@ jobs:
           if [[ "$RELEASE_TAG" == *-* ]]; then
             release_options+=(--prerelease)
           fi
-          gh release create "$RELEASE_TAG" "$ARCHIVE_NAME" "$KIT_NAME" "${tag_options[@]}" "${release_options[@]}"
+          gh release create "$RELEASE_TAG" "${files[@]}" "${tag_options[@]}" "${release_options[@]}"

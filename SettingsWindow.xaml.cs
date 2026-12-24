@@ -27,7 +27,15 @@ public partial class SettingsWindow : Window
         ProfileSelectionChanged(this, null);
         LanguageChoice.SelectedIndex = UiText.Language == "de" ? 1 : 0;
         ChristmasChoice.IsChecked = ChristmasTheme.Enabled;
+        AutomaticUpdates.IsChecked = AppUpdates.Preference.Automatic;
+        IncludePrereleases.IsChecked = AppUpdates.Preference.IncludePrereleases;
+        AutomaticUpdates.IsEnabled = IncludePrereleases.IsEnabled = CheckUpdatesButton.IsEnabled = AppUpdates.IsInstalled;
+        UpdateStatus.Text = !AppUpdates.IsInstalled ? T("UpdateNotInstalled")
+            : AppUpdates.ReadyVersion is { } ready ? T("UpdateReady", ready) : T("CurrentVersion", AppUpdates.CurrentVersion!);
         MaxHeight = SystemParameters.WorkArea.Height;
+        // The window grows downward when a section opens. Keep its buttons on the screen.
+        SizeChanged += (_, _) => Top = Math.Max(SystemParameters.WorkArea.Top,
+            Math.Min(Top, SystemParameters.WorkArea.Bottom - ActualHeight));
         SourceChoice.ItemsSource = ScanModeChoice.Options;
         SourceChoice.SelectedItem = ScanModeChoice.Options.First(option => option.Mode == (settings.Scanner?.Mode ?? ScanMode.Feeder));
         PaperSizeChoice.ItemsSource = Enum.GetValues<ScanPaperSize>();
@@ -99,6 +107,30 @@ public partial class SettingsWindow : Window
         EditProfileButton.IsEnabled = RemoveProfileButton.IsEnabled = ProfilesList.SelectedItem is UploadProfile;
     }
 
+    private async void CheckForUpdates(object sender, RoutedEventArgs args)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatus.Text = T("UpdateChecking");
+        try
+        {
+            string? version = await AppUpdates.CheckNowAsync(IncludePrereleases.IsChecked == true,
+                (found, percent) => Dispatcher.BeginInvoke(() =>
+                {
+                    if (!CheckUpdatesButton.IsEnabled)
+                        UpdateStatus.Text = T("UpdateDownloading", found, percent);
+                }));
+            UpdateStatus.Text = version is null ? T("UpdateNone", AppUpdates.CurrentVersion!) : T("UpdateReady", version);
+        }
+        catch (Exception)
+        {
+            UpdateStatus.Text = T("UpdateFailed");
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
     private void AddProfile(object sender, RoutedEventArgs args) => OpenProfileEditor(null);
 
     private void EditProfile(object sender, RoutedEventArgs args) => OpenProfileEditor(ProfilesList.SelectedItem as UploadProfile);
@@ -146,6 +178,7 @@ public partial class SettingsWindow : Window
             settings.Save();
             SaveLanguage(LanguageChoice.SelectedIndex == 1 ? "de" : "en");
             ChristmasTheme.Save(ChristmasChoice.IsChecked == true);
+            AppUpdates.Save(new(AutomaticUpdates.IsChecked == true, IncludePrereleases.IsChecked == true));
             Result = settings;
             DialogResult = true;
         }
