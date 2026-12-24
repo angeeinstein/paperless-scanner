@@ -60,6 +60,8 @@ New scanner setups have **Review scanned pages before sending** enabled. Turn it
 
 ## Build from source
 
+For hardware-free scanning tests, see the [Paperless Virtual Scanner](tools/VirtualScanner/README.md).
+
 On Windows with the .NET 10 SDK:
 
 ```powershell
@@ -72,7 +74,7 @@ The app is in `bin/Release/net10.0-windows/win-x64/publish`. Keep the published 
 
 GitHub Actions builds a self-contained Windows x64 ZIP on each push to `main`. Download the ZIP from the **Artifacts** section of the latest successful **Build Windows** run.
 
-To prepare a release, open **Actions → Build Windows → Run workflow**, select `main`, and enter a version such as `1.2.1`. The workflow uses that version in the executable and ZIP, attaches the ZIP to a draft under **Releases**, and generates release notes. Review the draft there and click **Publish release** when it is ready. Leaving the version empty only builds the ZIP. Pushing a version tag such as `v1.2.1` also prepares a draft.
+To prepare a release, open **Actions → Build Windows → Run workflow**, select `main`, and enter a version such as `0.1.0-alpha.1`. GitHub builds both the standalone app ZIP and the virtual scanner kit. It attaches them to a draft under **Releases** and generates release notes. Review the draft there and click **Publish release** when it is ready. Leaving the version empty builds the standalone ZIP. Pushing a version tag such as `v0.1.0-alpha.1` also prepares a draft.
 
 The app uses [NAPS2 SDK](https://www.naps2.com/sdk) for scanning, the [Paperless-ngx REST API](https://docs.paperless-ngx.com/api/) for upload and task status, and Tesseract's Apache-licensed [orientation model](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0).
 
