@@ -32,7 +32,7 @@ The account needs permission to add documents and see its import tasks. Loading 
 
 In an upload profile, enable **Ask sorting questions before sending**. The app asks who sent the document, what it is about, and what date appears on it. Free text and **I don’t know** work for every question. Typing a sender offers up to three matches from the account’s Paperless correspondents when its token has access to that catalog. You can keep your own wording. Use the profile’s normal classification default to start these documents at a status such as **Ungeprüft**.
 
-Once Paperless confirms the import, the app adds the answers to the document as a note, written by the account that uploaded it. Questions answered with **I don’t know** are left out. Notes are included in the Paperless search. The account needs permission to view and add notes.
+Once Paperless confirms the import, the app adds the answers to the document as a note, written by the account that uploaded it. Questions answered with **I don’t know** are left out. In Paperless-ngx 3.4.2, an ordinary search does not match notes; use `notes:word` to search them. The account must be able to change the document and to view and add notes. A workflow that assigns another owner can take that access away.
 
 Until the note is added, the answers are kept in `%LOCALAPPDATA%\PaperlessScan\classification-outbox` as one small JSON file per upload, without the PDF or any token. If the app was closed or offline, it tries again at the next start with the same upload profile.
 
