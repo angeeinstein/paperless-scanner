@@ -225,5 +225,15 @@
   "NoteDate": "Date on document: {0}",
   "AddingNote": "Adding your answers as a note…",
   "NotePending": "Your answers could not be added as a note yet. The app will try again the next time it starts.",
-  "NoteFailed": "Your answers could not be added as a note or saved on this computer."
+  "NoteFailed": "Your answers could not be added as a note or saved on this computer.",
+  "ChristmasSetting": "Christmas theme (1 December to 6 January)",
+  "ChristmasGreeting": "Merry Christmas!",
+  "ChristmasHint": "Click to throw a snowball!",
+  "ChristmasRollHint": "Drag through the snow to roll a big one!",
+  "ChristmasHit1": "Hey!",
+  "ChristmasHit2": "Brrr, that’s cold!",
+  "ChristmasHit3": "Just you wait!",
+  "ChristmasBack": "Here I am again!",
+  "ChristmasSent": "Hooray, the document has arrived!",
+  "ChristmasSanta": "Ho ho ho!"
 }

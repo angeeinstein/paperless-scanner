@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using NAPS2.Scan;
+using PaperlessScan.Christmas;
 using static PaperlessScan.UiText;
 
 namespace PaperlessScan;
@@ -23,6 +24,7 @@ public partial class SettingsWindow : Window
         PaperlessSetup.IsEnabled = allowPaperlessChanges;
         ProfileSelectionChanged(this, null);
         LanguageChoice.SelectedIndex = UiText.Language == "de" ? 1 : 0;
+        ChristmasChoice.IsChecked = ChristmasTheme.Enabled;
         MaxHeight = SystemParameters.WorkArea.Height;
         SourceChoice.ItemsSource = ScanModeChoice.Options;
         SourceChoice.SelectedItem = ScanModeChoice.Options.First(option => option.Mode == (settings.Scanner?.Mode ?? ScanMode.Feeder));
@@ -138,6 +140,7 @@ public partial class SettingsWindow : Window
             var settings = new PaperlessSettings(scanner, profiles.ToArray(), originalActiveId);
             settings.Save();
             SaveLanguage(LanguageChoice.SelectedIndex == 1 ? "de" : "en");
+            ChristmasTheme.Save(ChristmasChoice.IsChecked == true);
             Result = settings;
             DialogResult = true;
         }

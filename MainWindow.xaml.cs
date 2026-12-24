@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
+using PaperlessScan.Christmas;
 using static PaperlessScan.UiText;
 
 namespace PaperlessScan;
@@ -47,8 +48,15 @@ public partial class MainWindow : Window
         ScanModePicker.ItemsSource = ScanModeChoice.Options;
         SelectDefaultMode();
         UpdateProfilePicker();
+        ShowChristmasTheme();
         Refresh();
         Loaded += async (_, _) => await DeliverQueuedHints();
+    }
+
+    private void ShowChristmasTheme()
+    {
+        ChristmasScene.Visibility = ChristmasLogoHat.Visibility = ChristmasHomeHat.Visibility = ChristmasGreeting.Visibility =
+            ChristmasTheme.IsActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // Answers stay queued if the app was closed or offline before their note could be added.
@@ -408,6 +416,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true)
             return false;
         settings = dialog.Result!;
+        ShowChristmasTheme();
         UpdateProfilePicker();
         ScanModePicker.ItemsSource = null;
         ScanModePicker.ItemsSource = ScanModeChoice.Options;
@@ -566,6 +575,7 @@ public partial class MainWindow : Window
         }
         ClearDocument();
         lastImportSucceeded = true;
+        ChristmasScene.Celebrate();
         string reference = result.Detail is { Length: > 0 } ? T("DocumentReference", result.Detail) : "";
         string rotation = corrected > 0 ? T(corrected == 1 ? "RotatedOne" : "RotatedMany", corrected) : "";
         StatusText.Text = $"{T("ImportedHeading")}{reference}{rotation}.{noteStatus}";
